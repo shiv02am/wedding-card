@@ -16,16 +16,20 @@ closingMessage: "Your presence and blessings will make our day complete",
 thankYou: ""
 },
 wedding: {
-date: "",          // "2026-12-20"
-day: "",
+date: "2027-01-18",          // "2026-12-20"
+day: "Monday",
 time: "",          // "7:30 PM"
-venue: "",
-address: "",
-cityCountry: "",
-timeZone: "",      // optional: "Asia/Kolkata" or "+05:30"
-mapsUrl: ""
+venue: "Shankar Chowk",
+address: "Block A2, Keshav Puram, Tri Nagar",
+cityCountry: "Delhi, 110035",
+timeZone: "Asia/Kolkata",      // optional: "Asia/Kolkata" or "+05:30"
+mapsUrl: "https://maps.app.goo.gl/JTEkxqAJEhz3WjbRA"
 },
-events: [],        // { name, day, date, time, endTime, venue, address, description, dressCode, themeColor, photo, mapsUrl }
+events: [
+{ name: "Kirtan", day: "Saturday", date: "2027-01-16", venue: "Shankar Chowk, Keshav Puram", themeColor: "#e8890c", mapsUrl: "https://maps.app.goo.gl/JTEkxqAJEhz3WjbRA" },
+{ name: "Haldi & Mehndi", day: "Sunday", date: "2027-01-17", venue: "Shankar Chowk, Keshav Puram", themeColor: "#c9a227", mapsUrl: "https://maps.app.goo.gl/JTEkxqAJEhz3WjbRA" },
+{ name: "Shubh Vivah", day: "Monday", date: "2027-01-18", venue: "Shankar Chowk, Keshav Puram", themeColor: "#d6457a", mapsUrl: "https://maps.app.goo.gl/JTEkxqAJEhz3WjbRA" }
+],        // { name, day, date, time, endTime, venue, address, description, dressCode, themeColor, photo, mapsUrl }
 photos: [],        // "photo.jpg"  or  { src: "photo.jpg", caption: "Where we met" }
 openingPhoto: "bg-pink-theme.jpg",   // artwork behind the names (page 1)
 openingPhotoPosition: "center",
