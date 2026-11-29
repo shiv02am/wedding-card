@@ -6,11 +6,11 @@
   "scope": ".",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f0820",
-  "theme_color": "#1a0f33",
+  "background_color": "#061d38",
+  "theme_color": "#0a3158",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%231a0f33'/%3E%3Ccircle cx='256' cy='256' r='170' fill='none' stroke='%23e9b996' stroke-width='6'/%3E%3Cpath d='M256 350C190 310 170 262 200 232c26-25 50-6 56 24 6-30 30-49 56-24 30 30 10 78-56 118Z' fill='none' stroke='%23e9b996' stroke-width='8' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230a3158'/%3E%3Ccircle cx='256' cy='256' r='170' fill='none' stroke='%23e3c36a' stroke-width='6'/%3E%3Cpath d='M256 350C190 310 170 262 200 232c26-25 50-6 56 24 6-30 30-49 56-24 30 30 10 78-56 118Z' fill='none' stroke='%23e3c36a' stroke-width='8' stroke-linejoin='round'/%3E%3C/svg%3E",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
