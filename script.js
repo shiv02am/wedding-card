@@ -3,16 +3,17 @@
 // =====================================================================
 const WEDDING_CONFIG = {
 names: {
-groom: "",
-bride: "",
+groom: "Arpit",
+bride: "Karishma",
 groomFamily: "",
 brideFamily: "",
 closingFamily: ""
 },
 invitation: {
-intro: "",
-message: "",
-closingMessage: ""
+intro: "Together with their families",
+message: "request the honour of your presence at their wedding celebration",
+closingMessage: "Your presence and blessings will make our day complete",
+thankYou: ""
 },
 wedding: {
 date: "",          // "2026-12-20"
@@ -26,21 +27,25 @@ mapsUrl: ""
 },
 events: [],        // { name, day, date, time, endTime, venue, address, description, dressCode, themeColor, photo, mapsUrl }
 photos: [],        // "photo.jpg"  or  { src: "photo.jpg", caption: "Where we met" }
-openingPhoto: "",
+openingPhoto: "bg-pink-theme.jpg",   // artwork behind the names (page 1)
 openingPhotoPosition: "center",
-emblem: "floral",  // "floral" | "om" | "ganesh" | "none"
+couplePhoto: "img1.jpeg",            // page 2: photo of the couple ("" hides the page)
+couplePhotoAlt: "",
+heroEmblem: false,                   // false = the artwork already has its own emblem
+emblem: "crop",    // "crop" | "floral" | "om" | "ganesh" | "none"
+emblemCrop: { src: "bg-pink-theme.jpg", size: "864% auto", position: "50% 5.45%" },   // Ganesh cut from the artwork
 customEmblem: "",
 theme: {
-primary: "#1a0f33",
-secondary: "#f0c3a8",
-background: "#0f0820",
-paper: "#fff7f1",
-metallic: "#e9b996",
-floral: "#f4a6c0",
-text: "#2a1740",
-card: "#fffaf6",
-ink: "#fbeee6",
-glow: "#8b5cf6",
+primary: "#0a3158",
+secondary: "#d6457a",
+background: "#061d38",
+paper: "#fff8ee",
+metallic: "#e3c36a",
+floral: "#e0508a",
+text: "#12294d",
+card: "#fffaf3",
+ink: "#fdf2e4",
+glow: "#d6457a",
 nameFont: "\"Cormorant Garamond\", Georgia, serif",
 headingFont: "\"Cormorant Garamond\", Georgia, serif",
 bodyFont: "\"Manrope\", system-ui, sans-serif",
@@ -48,9 +53,11 @@ scriptFont: "\"Allura\", cursive"
 },
 music: {
 mp3: "",
-youtube: ""
+youtube: "",
+volume: 0.6
 },
 celebration: {
+sectionTitle: "",   // e.g. "Grand Reception" (small heading above the title)
 title: "",
 date: "",
 time: "",
@@ -101,8 +108,10 @@ if (meta && t.primary) meta.setAttribute("content", t.primary);
 }
 
 function emblemSVG(type) {
-if (text(WEDDING_CONFIG.customEmblem)) return `<img src="${esc(WEDDING_CONFIG.customEmblem)}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:50%">`;
 if (!type || type === "none") return "";
+if (text(WEDDING_CONFIG.customEmblem)) return `<img src="${esc(WEDDING_CONFIG.customEmblem)}" alt="" style="width:100%;height:100%;object-fit:contain;border-radius:50%">`;
+const crop = WEDDING_CONFIG.emblemCrop;
+if (type === "crop" && crop && text(crop.src)) return `<i class="emblem-crop" style="background-image:url('${esc(crop.src)}');background-size:${esc(crop.size || "cover")};background-position:${esc(crop.position || "center")}"></i>`;
 if (type === "om") return `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M26 41c-8 0-13-5-13-12 0-8 6-13 14-13 8 0 13 5 13 12 0 6-4 11-10 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="44" cy="16" r="3" stroke="currentColor" stroke-width="2"/><path d="M29 43c-2 7 2 13 9 13 7 0 11-5 11-11 0-5-3-8-8-8-4 0-7 2-9 5M51 25c4 2 6 5 6 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 if (type === "ganesh") return `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 49c-10 0-17-7-17-16 0-8 6-15 17-15s17 7 17 15c0 9-7 16-17 16Z" stroke="currentColor" stroke-width="2"/><path d="M32 18c-1 8-7 12-13 11M32 18c1 8 7 12 13 11M25 35c3 3 11 3 14 0M32 34c-4 4-3 10 2 13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 return `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 47C20 40 16 30 22 24c5-5 10-1 10 5 0-6 5-10 10-5 6 6 2 16-10 23Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="20" r="7" stroke="currentColor" stroke-width="2"/><path d="M32 13c-2-5 1-8 4-9M22 20c-5-2-8 1-9 4M42 20c5-2 8 1 9 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
@@ -110,8 +119,10 @@ return `<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 47C
 
 function renderEmblems() {
 document.querySelectorAll(".emblem-host").forEach(host => {
-const svg = emblemSVG(WEDDING_CONFIG.emblem);
+let svg = emblemSVG(WEDDING_CONFIG.emblem);
+if (host.id === "invitationEmblem" && WEDDING_CONFIG.heroEmblem === false) svg = "";
 host.innerHTML = svg;
+host.classList.toggle("has-crop", svg.includes("emblem-crop"));
 host.classList.toggle("hidden", !svg);
 });
 }
@@ -176,6 +187,33 @@ return new Date(p.y, p.m - 1, p.d, hh, mm);
 /* ------------------------------------------------------------------ */
 /*  Names                                                             */
 /* ------------------------------------------------------------------ */
+// Letter-by-letter blur-in. Letters are laid out up front, so nothing shifts while they appear.
+function typewriter(id, start) {
+const el = $(id);
+const t = text(el.textContent);
+if (!t) return start;
+el.setAttribute("aria-label", t);
+el.textContent = "";
+let n = 0;
+t.split(/(\s+)/).forEach(part => {
+if (!part) return;
+if (/^\s+$/.test(part)) { el.appendChild(document.createTextNode(" ")); return; }
+const word = document.createElement("span");
+word.className = "tw-word";
+word.setAttribute("aria-hidden", "true");
+[...part].forEach(ch => {
+const letter = document.createElement("span");
+letter.className = "tw";
+letter.textContent = ch;
+letter.style.setProperty("--d", String(start + n * 65));
+n++;
+word.appendChild(letter);
+});
+el.appendChild(word);
+});
+return start + n * 65 + 250;
+}
+
 function setupNames() {
 const c = WEDDING_CONFIG.names;
 const groom = text(c.groom);
@@ -192,6 +230,7 @@ setText("closingFamily", c.closingFamily);
 setText("introText", WEDDING_CONFIG.invitation.intro);
 setText("invitationMessage", WEDDING_CONFIG.invitation.message);
 setText("closingMessage", WEDDING_CONFIG.invitation.closingMessage);
+setText("thankYou", WEDDING_CONFIG.invitation.thankYou);
 setText("openingNames", couple);
 $("appTitle").textContent = couple || "Wedding Invitation";
 if (couple) document.title = `${couple} · Wedding Invitation`;
@@ -205,15 +244,30 @@ cover.innerHTML = `<span>Wedding<br>Invitation</span>`;
 
 if (!groom && !bride && !c.groomFamily && !c.brideFamily) setText("invitationMessage", "Your wedding invitation");
 document.querySelector(".hero .ampersand").classList.toggle("hidden", !(groom && bride));
+if (!reduceMotion) typewriter("brideName", typewriter("groomName", 450));
 }
 
 function setupOpeningPhoto() {
 const photo = text(WEDDING_CONFIG.openingPhoto);
 if (!photo) return;
 document.documentElement.style.setProperty("--opening-photo", `url("${photo.replace(/"/g, "%22")}")`);
-const openingPage = $("openingPage");
-openingPage.style.backgroundPosition = WEDDING_CONFIG.openingPhotoPosition || "center";
-document.querySelector(".invitation-section").style.backgroundPosition = WEDDING_CONFIG.openingPhotoPosition || "center";
+document.documentElement.classList.add("has-photo");
+const pos = WEDDING_CONFIG.openingPhotoPosition || "center";
+$("openingPage").style.backgroundPosition = pos;
+document.querySelector(".hero-bg i").style.backgroundPosition = pos;
+}
+
+function setupCouple() {
+const src = text(WEDDING_CONFIG.couplePhoto);
+if (!src) return;
+const n = WEDDING_CONFIG.names;
+const couple = [text(n.groom), text(n.bride)].filter(Boolean).join(" & ");
+const img = $("couplePhoto");
+img.alt = text(WEDDING_CONFIG.couplePhotoAlt) || couple || "The couple";
+img.addEventListener("error", () => $("couple").classList.add("hidden"));
+img.src = src;
+$("hearts").innerHTML = '<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 6-8 11-8 11Z"/></svg>'.repeat(5);
+$("couple").classList.remove("hidden");
 }
 
 /* ------------------------------------------------------------------ */
@@ -242,6 +296,7 @@ const tassel = $("tassel");
 const hint = $("tasselHint");
 const toggle = () => {
 const open = card.classList.toggle("open");
+card.classList.add("touched");
 tassel.setAttribute("aria-expanded", String(open));
 tassel.classList.add("pulled");
 setTimeout(() => tassel.classList.remove("pulled"), 260);
@@ -277,15 +332,23 @@ if (!reduceMotion && refs[key].animate) refs[key].animate(
 [{ transform: "translateY(-35%)", opacity: 0 }, { transform: "none", opacity: 1 }],
 { duration: 380, easing: "cubic-bezier(.22,.9,.24,1)" });
 };
+let timer = 0;
 const update = () => {
 const remaining = Math.max(0, target.getTime() - Date.now());
+if (remaining === 0) {
+clearInterval(timer);
+const box = $("countdown");
+box.classList.add("done");
+box.innerHTML = '<div class="countdown-done">The big day has arrived.<br>Thank you for your blessings.</div>';
+return;
+}
 put("days", String(Math.floor(remaining / 86400000)));
 put("hours", String(Math.floor((remaining % 86400000) / 3600000)).padStart(2, "0"));
 put("minutes", String(Math.floor((remaining % 3600000) / 60000)).padStart(2, "0"));
 put("seconds", String(Math.floor((remaining % 60000) / 1000)).padStart(2, "0"));
 };
 update();
-setInterval(update, 1000);
+timer = setInterval(update, 1000);
 }
 
 /* ---- calendar (.ics) ---- */
@@ -429,43 +492,54 @@ setupCarousel("storyCarousel", "storyTrack", "storyDots", photos.length, i => op
 }
 
 /*
- * Gesture carousel: the track follows the finger, cards scale/fade/tilt continuously
- * by their distance from centre, release is flicked to the nearest card with an
- * eased tween. One requestAnimationFrame loop, transforms + opacity only.
+ * Looping 3D carousel. Cards are laid out from one float "position": the one at the
+ * centre is sharp and full size, its neighbours are smaller, tilted and softly blurred.
+ * A drag moves the position with the finger; release moves exactly one card (flicks
+ * included) with an eased tween. One rAF loop, transforms + opacity only.
  */
 function setupCarousel(carouselId, trackId, dotsId, count, onTap) {
 const carousel = $(carouselId);
 const track = $(trackId);
 const cards = Array.from(track.children);
 const dots = Array.from($(dotsId).children);
-let index = 0, offset = 0, step = 1, cardW = 0, tween = null;
-let drag = null, suppressClick = false;
+const loop = count >= 3;
+const GAP = 18;
+let cur = 0, pos = 0, step = 300, tween = 0, drag = null, suppressClick = false, arrows = null;
 
-const base = i => (carousel.clientWidth - step) / 2 - i * step;   // step includes both side margins
-const measure = () => {
-cardW = cards[0].offsetWidth;
-const gap = parseFloat(getComputedStyle(cards[0]).marginLeft) * 2;
-step = cardW + gap;
-};
-const frame = o => {
-offset = o;
-track.style.transform = `translate3d(${o}px,0,0)`;
-const centre = carousel.clientWidth / 2;
+const mod = n => ((n % count) + count) % count;
+const wrap = d => { if (!loop) return d; const h = count / 2; return mod(d + h) - h; };
+const clampIdx = n => loop ? n : Math.max(0, Math.min(count - 1, n));
+const ease = t => 1 - Math.pow(1 - t, 4);
+
+const frame = p => {
+pos = p;
 cards.forEach((card, i) => {
-const signed = (o + i * step + step / 2 - centre) / step;
-const d = Math.min(1, Math.abs(signed));
-card.style.transform = `scale(${1 - .13 * d}) rotateY(${-Math.sign(signed) * d * 14}deg)`;
-card.style.opacity = String(1 - .5 * d);
+const rel = wrap(i - p);
+const a = Math.abs(rel), d = Math.min(1, a);
+card.style.transform = `perspective(900px) translate3d(calc(-50% + ${rel * step}px),0,0) scale(${1 - .14 * d}) rotateY(${-Math.sign(rel) * d * 16}deg)`;
+card.style.opacity = String(a <= 1 ? 1 - .5 * a : Math.max(0, 1.5 - a));
+card.style.zIndex = String(100 - Math.round(a * 10));
+card.style.pointerEvents = a < 1.5 ? "auto" : "none";
 });
 };
-const ease = t => 1 - Math.pow(1 - t, 4);
-const go = (i, animate = true) => {
-index = Math.max(0, Math.min(count - 1, i));
-dots.forEach((dot, n) => dot.classList.toggle("active", n === index));
-if (arrows) { arrows.prev.disabled = index === 0; arrows.next.disabled = index === count - 1; }
+const measure = () => {
+cards.forEach(c => { c.style.height = ""; });
+step = cards[0].offsetWidth + GAP;
+const h = Math.max(...cards.map(c => c.offsetHeight));
+cards.forEach(c => { c.style.height = `${h}px`; });
+track.style.height = `${h}px`;
+};
+const setActive = i => {
+cards.forEach((c, n) => c.classList.toggle("active", n === i));
+dots.forEach((d, n) => d.classList.toggle("active", n === i));
+if (arrows && !loop) { arrows.prev.disabled = i === 0; arrows.next.disabled = i === count - 1; }
+};
+const go = (target, animate = true) => {
+cur = clampIdx(target);
+setActive(mod(cur));
 cancelAnimationFrame(tween);
-const from = offset, to = base(index);
-if (!animate || reduceMotion || Math.abs(to - from) < .5) { frame(to); return; }
+const from = pos, to = cur;
+if (!animate || reduceMotion || Math.abs(to - from) < .001) { frame(to); return; }
 const t0 = performance.now(), dur = 560;
 const tick = now => {
 const t = Math.min(1, (now - t0) / dur);
@@ -475,7 +549,6 @@ if (t < 1) tween = requestAnimationFrame(tick);
 tween = requestAnimationFrame(tick);
 };
 
-let arrows = null;
 if (count > 1) {
 const mk = (cls, label, path) => {
 const b = document.createElement("button");
@@ -484,16 +557,16 @@ b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 return b;
 };
 arrows = { prev: mk("prev", "Previous", "M15 6l-6 6 6 6"), next: mk("next", "Next", "M9 6l6 6-6 6") };
-arrows.prev.addEventListener("click", () => { go(index - 1); buzz(8); });
-arrows.next.addEventListener("click", () => { go(index + 1); buzz(8); });
+arrows.prev.addEventListener("click", () => { go(cur - 1); buzz(8); });
+arrows.next.addEventListener("click", () => { go(cur + 1); buzz(8); });
 carousel.append(arrows.prev, arrows.next);
 }
-dots.forEach((dot, i) => dot.addEventListener("click", () => { go(i); buzz(8); }));
+dots.forEach((dot, i) => dot.addEventListener("click", () => { go(loop ? cur + Math.round(wrap(i - cur)) : i); buzz(8); }));
 
 carousel.addEventListener("pointerdown", e => {
 if (count < 2 || (e.pointerType === "mouse" && e.button !== 0) || e.target.closest(".carousel-arrow")) return;
 cancelAnimationFrame(tween);
-drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: offset, lastX: e.clientX, lastT: performance.now(), v: 0, active: false };
+drag = { id: e.pointerId, x: e.clientX, y: e.clientY, start: pos, lastX: e.clientX, lastT: performance.now(), v: 0, active: false };
 });
 carousel.addEventListener("pointermove", e => {
 if (!drag || e.pointerId !== drag.id) return;
@@ -509,11 +582,12 @@ const now = performance.now();
 const dt = Math.max(1, now - drag.lastT);
 drag.v = .8 * drag.v + .2 * ((e.clientX - drag.lastX) / dt);
 drag.lastX = e.clientX; drag.lastT = now;
-let o = drag.start + dx;
-const lo = base(count - 1), hi = base(0);                       // rubber-band beyond the ends
-if (o > hi) o = hi + (o - hi) * .35;
-if (o < lo) o = lo + (o - lo) * .35;
-frame(o);
+let p = drag.start - dx / step;
+if (!loop) {                                                    // rubber-band at the ends
+if (p < 0) p *= .35;
+if (p > count - 1) p = count - 1 + (p - (count - 1)) * .35;
+}
+frame(p);
 });
 const release = e => {
 if (!drag || e.pointerId !== drag.id) return;
@@ -523,31 +597,32 @@ carousel.classList.remove("dragging");
 if (!wasActive) return;
 suppressClick = true;
 setTimeout(() => { suppressClick = false; }, 60);
-const projected = offset + v * 220;
-let target = Math.round((base(0) - projected) / step);
-target = Math.max(index - 1, Math.min(index + 1, target));
-if (target !== index) buzz(8);
+let target = Math.round(pos - v * 220 / step);
+target = Math.max(cur - 1, Math.min(cur + 1, target));         // exactly one card per swipe
+if (target !== cur) buzz(8);
 go(target);
 };
 carousel.addEventListener("pointerup", release);
 carousel.addEventListener("pointercancel", release);
 
-// Taps: a side card centres itself; the centred card (story) opens the viewer.
+// Taps: a side card moves to the centre; the centred card (story) opens the viewer.
 carousel.addEventListener("click", e => {
 if (suppressClick) { e.preventDefault(); e.stopPropagation(); return; }
 const card = e.target.closest("article");
 if (!card || !track.contains(card)) return;
-const i = cards.indexOf(card);
-if (i !== index) { e.preventDefault(); e.stopPropagation(); go(i); buzz(8); return; }
-if (onTap && !e.target.closest("a,button")) onTap(i);
+const rel = Math.round(wrap(cards.indexOf(card) - pos));
+if (rel !== 0) { e.preventDefault(); e.stopPropagation(); go(cur + rel); buzz(8); return; }
+if (onTap && !e.target.closest("a,button")) onTap(mod(cur));
 }, true);
 carousel.addEventListener("keydown", e => {
-if (e.key === "ArrowRight") { go(index + 1); e.preventDefault(); }
-if (e.key === "ArrowLeft") { go(index - 1); e.preventDefault(); }
+if (e.key === "ArrowRight") { go(cur + 1); e.preventDefault(); }
+if (e.key === "ArrowLeft") { go(cur - 1); e.preventDefault(); }
 });
 
-const relayout = () => { measure(); frame(base(index)); };
+const relayout = () => { measure(); frame(pos); };
 new ResizeObserver(relayout).observe(carousel);
+carousel.querySelectorAll("img").forEach(img => img.addEventListener("load", relayout));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
 measure();
 go(0, false);
 }
@@ -576,6 +651,7 @@ function setupCelebration() {
 const c = WEDDING_CONFIG.celebration;
 if (!(c.title || c.date || c.time || c.venue || c.dressCode)) return;
 $("celebrationSection").classList.remove("hidden");
+if (text(c.sectionTitle)) setText("celebrationKicker", c.sectionTitle);
 setText("celebrationTitle", c.title);
 setText("celebrationDate", c.date ? formatDate(c.date) : "");
 setText("celebrationTime", c.time);
@@ -627,20 +703,47 @@ toast("Link copied");
 /*  Music                                                             */
 /* ------------------------------------------------------------------ */
 let musicApi = { start() {} };
+function fadeVolume(audio, to, ms) {
+cancelAnimationFrame(audio._fade);
+const from = audio.volume, t0 = performance.now();
+const tick = now => {
+const t = Math.min(1, (now - t0) / ms);
+audio.volume = Math.max(0, Math.min(1, from + (to - from) * t));
+if (t < 1) audio._fade = requestAnimationFrame(tick);
+};
+audio._fade = requestAnimationFrame(tick);
+}
 function setupMusic() {
 const mp3 = text(WEDDING_CONFIG.music.mp3);
 const youtube = text(WEDDING_CONFIG.music.youtube);
 const control = $("musicControl");
 const audio = $("music");
+const slider = $("volume");
 if (mp3) {
 audio.src = mp3;
 audio.preload = "auto";
-audio.volume = .6;
+let level = Math.max(0, Math.min(1, Number(WEDDING_CONFIG.music.volume ?? .6)));
+slider.value = String(level);
+const paintSlider = () => slider.style.setProperty("--v", `${slider.value * 100}%`);
+paintSlider();
 control.classList.remove("hidden");
 let wantPlaying = false;
-const play = () => audio.play().then(() => { control.classList.add("playing"); control.setAttribute("aria-label", "Pause music"); }).catch(() => { wantPlaying = false; });
-const pause = () => { audio.pause(); control.classList.remove("playing"); control.setAttribute("aria-label", "Play music"); };
+const play = () => {
+audio.volume = 0;
+return audio.play().then(() => {
+control.classList.add("playing"); control.setAttribute("aria-label", "Pause music");
+slider.classList.add("show");
+fadeVolume(audio, level, 2500);                               // smooth fade-in
+}).catch(() => { wantPlaying = false; });
+};
+const pause = () => {
+control.classList.remove("playing"); control.setAttribute("aria-label", "Play music");
+slider.classList.remove("show");
+fadeVolume(audio, 0, 350);
+setTimeout(() => { if (!wantPlaying) audio.pause(); }, 380);
+};
 control.addEventListener("click", () => { wantPlaying = !wantPlaying; wantPlaying ? play() : pause(); buzz(10); });
+slider.addEventListener("input", () => { level = Number(slider.value); cancelAnimationFrame(audio._fade); audio.volume = level; paintSlider(); });
 document.addEventListener("visibilitychange", () => {
 if (document.hidden) audio.pause();
 else if (wantPlaying) audio.play().catch(() => {});
@@ -688,9 +791,10 @@ dot.addEventListener("animationend", () => dot.remove());
 /* ------------------------------------------------------------------ */
 /*  App shell: tab bar, scroll progress, reveal                       */
 /* ------------------------------------------------------------------ */
-const TAB_LABEL = { invitation: "Home", saveDate: "Date", festivities: "Events", story: "Moments", location: "Venue" };
+const TAB_LABEL = { invitation: "Home", saveDate: "Date", festivities: "Events", story: "Moments", location: "Venue", closing: "Blessings" };
 const TAB_ICON = {
-invitation: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
+invitation: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1Z"/>',
+closing: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/>',
 saveDate: '<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
 festivities: '<path d="M11 3l1.9 5.4L18.3 10l-5.4 1.9L11 17.3 9.1 11.9 3.7 10l5.4-1.6Z"/><path d="M19 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7Z"/>',
 story: '<rect x="3.5" y="6" width="17" height="14" rx="3.5"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6l1.4-2.2h4.2L15.5 6"/>',
@@ -730,10 +834,15 @@ visibleScreens().forEach(s => io.observe(s));
 function setupScrollProgress() {
 const scroller = $("screens");
 const bar = $("progress");
+const header = document.querySelector(".app-bar");
+const heroBg = document.querySelector(".hero-bg");
 let ticking = false;
 const paint = () => {
+const top = scroller.scrollTop;
 const max = scroller.scrollHeight - scroller.clientHeight;
-bar.style.transform = `scaleX(${max > 0 ? scroller.scrollTop / max : 0})`;
+bar.style.transform = `scaleX(${max > 0 ? top / max : 0})`;
+header.classList.toggle("solid", top > 30);
+if (heroBg && top < 1200) heroBg.style.setProperty("--py", String(Math.round(top * .2)));   // floral parallax
 ticking = false;
 };
 scroller.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(paint); } }, { passive: true });
@@ -791,6 +900,7 @@ book.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") 
 setTheme();
 setupNames();
 setupOpeningPhoto();
+setupCouple();
 renderEmblems();
 setupSaveDate();
 setupEvents();
@@ -808,6 +918,15 @@ setupHeroHint();
 setupOpening();
 
 const hideLoader = () => $("loader").classList.add("done");
+const preload = src => new Promise(resolve => {
+if (!src) return resolve();
+const img = new Image();
+img.onload = img.onerror = resolve;
+img.src = src;
+});
+const firstPhoto = WEDDING_CONFIG.photos.find(p => p && (typeof p === "string" || p.src));
+const assets = [WEDDING_CONFIG.openingPhoto, WEDDING_CONFIG.couplePhoto, typeof firstPhoto === "string" ? firstPhoto : firstPhoto && firstPhoto.src].map(text).filter(Boolean);
 const fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-Promise.race([fontsReady, new Promise(r => setTimeout(r, 1800))]).then(() => setTimeout(hideLoader, 350));
-setTimeout(hideLoader, 3000);
+Promise.race([Promise.all([fontsReady, ...assets.map(preload)]), new Promise(r => setTimeout(r, 5000))]).then(() => setTimeout(hideLoader, 300));
+setTimeout(hideLoader, 6500);
+document.addEventListener("visibilitychange", () => document.documentElement.classList.toggle("is-hidden", document.hidden));
