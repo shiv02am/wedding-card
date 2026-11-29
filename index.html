@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#1a0f33">
+<meta name="theme-color" content="#0a3158">
 <meta name="color-scheme" content="dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <meta name="format-detection" content="telephone=no">
 <title>Wedding Invitation</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%231a0f33'/%3E%3Ccircle cx='256' cy='256' r='170' fill='none' stroke='%23e9b996' stroke-width='6'/%3E%3Cpath d='M256 350C190 310 170 262 200 232c26-25 50-6 56 24 6-30 30-49 56-24 30 30 10 78-56 118Z' fill='none' stroke='%23e9b996' stroke-width='8' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230a3158'/%3E%3Ccircle cx='256' cy='256' r='170' fill='none' stroke='%23e3c36a' stroke-width='6'/%3E%3Cpath d='M256 350C190 310 170 262 200 232c26-25 50-6 56 24 6-30 30-49 56-24 30 30 10 78-56 118Z' fill='none' stroke='%23e3c36a' stroke-width='8' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -54,7 +54,7 @@
 </div>
 </div>
 </div>
-<div class="tap-hint" id="tapHint"><span class="tap-ring"></span>Tap to open</div>
+<div class="tap-hint" id="tapHint"><span class="tap-ring"></span>Tap the book to open</div>
 </div>
 
 <!-- ============ The app ============ -->
@@ -65,6 +65,7 @@
 <span class="app-dot" aria-hidden="true"></span>
 <span id="appTitle">Wedding Invitation</span>
 </div>
+<input class="vol" id="volume" type="range" min="0" max="1" step="0.05" value="0.6" aria-label="Music volume">
 <button class="music-control hidden" id="musicControl" type="button" aria-label="Play music">
 <svg class="ic-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
 <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -75,6 +76,7 @@
 <main class="screens" id="screens">
 
 <section class="screen invitation-section" id="invitation" data-tab="invitation" aria-label="Wedding invitation">
+<div class="hero-bg" aria-hidden="true"><i></i></div>
 <div class="screen-inner hero">
 <div class="emblem emblem-host rise" id="invitationEmblem" style="--i:0"></div>
 <div class="eyebrow rise" id="introText" style="--i:1">Together with their families</div>
@@ -91,14 +93,23 @@
 </div>
 </section>
 
+<section class="screen couple-section hidden" id="couple" data-tab="invitation" aria-label="The couple">
+<div class="hearts" id="hearts" aria-hidden="true"></div>
+<div class="screen-inner">
+<figure class="polaroid rise" style="--i:0"><div class="polaroid-inner"><img id="couplePhoto" alt="" decoding="async" draggable="false"></div></figure>
+</div>
+</section>
+
 <section class="screen save-section hidden" id="saveDate" data-tab="saveDate">
 <div class="screen-inner">
 <h2 class="section-title rise" style="--i:0">Save the Date</h2>
 <div class="scroll-card rise" id="scrollCard" style="--i:1">
+<div class="sparks" aria-hidden="true"><i style="--x:8%;--dx:-18px;--k:0"></i><i style="--x:22%;--dx:14px;--k:1"></i><i style="--x:36%;--dx:-10px;--k:2"></i><i style="--x:50%;--dx:20px;--k:3"></i><i style="--x:64%;--dx:-16px;--k:4"></i><i style="--x:78%;--dx:12px;--k:5"></i><i style="--x:92%;--dx:-20px;--k:6"></i></div>
 <div class="scroll-rod"></div>
 <div class="scroll-paper">
 <div class="scroll-clip">
 <div class="scroll-inner">
+<i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
 <div class="emblem emblem-host" id="scrollEmblem"></div>
 <div class="scroll-couple" id="scrollCouple"></div>
 <div class="scroll-details" id="scrollDetails"></div>
@@ -106,7 +117,10 @@
 </div>
 </div>
 <div class="scroll-rod"></div>
+<div class="tassel-wrap">
 <button class="tassel" id="tassel" type="button" aria-label="Pull the tassel to reveal the invitation scroll" aria-expanded="false"></button>
+<svg class="finger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+</div>
 </div>
 <div class="tassel-hint rise" id="tasselHint" style="--i:2">Pull the tassel</div>
 <div class="countdown rise" id="countdown" aria-label="Wedding countdown" style="--i:3">
@@ -198,13 +212,14 @@
 </div>
 </section>
 
-<section class="screen closing" id="closing" data-tab="location">
+<section class="screen closing" id="closing" data-tab="closing">
 <div class="screen-inner closing-inner">
 <div class="emblem emblem-host rise" id="closingEmblem" style="--i:0"></div>
 <p class="closing-message rise" id="closingMessage" style="--i:1"></p>
 <div class="closing-couple rise" id="closingCouple" style="--i:2"></div>
 <p class="closing-family rise" id="closingFamily" style="--i:3"></p>
-<button class="btn secondary-button rise" id="shareButton" type="button" style="--i:4">Share Invitation</button>
+<p class="closing-thanks rise" id="thankYou" style="--i:4"></p>
+<button class="btn secondary-button rise" id="shareButton" type="button" style="--i:5">Share Invitation</button>
 </div>
 </section>
 
