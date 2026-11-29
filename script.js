@@ -19,16 +19,16 @@ wedding: {
 date: "2027-01-18",          // "2026-12-20"
 day: "Monday",
 time: "",          // "7:30 PM"
-venue: "Shankar Chowk",
-address: "Block A2, Keshav Puram, Tri Nagar",
+venue: "Parshuram Bhavan",
+address: "Tri Nagar",
 cityCountry: "Delhi, 110035",
 timeZone: "Asia/Kolkata",      // optional: "Asia/Kolkata" or "+05:30"
-mapsUrl: "https://maps.app.goo.gl/JTEkxqAJEhz3WjbRA"
+mapsUrl: "https://www.google.com/maps/search/?api=1&query=Parshuram+Bhavan,+Tri+Nagar,+Delhi+110035"
 },
 events: [
-{ name: "Kirtan", day: "Saturday", date: "2027-01-16", venue: "Shankar Chowk, Keshav Puram", themeColor: "#e8890c", mapsUrl: "https://maps.app.goo.gl/JTEkxqAJEhz3WjbRA" },
-{ name: "Haldi & Mehndi", day: "Sunday", date: "2027-01-17", venue: "Shankar Chowk, Keshav Puram", themeColor: "#c9a227", mapsUrl: "https://maps.app.goo.gl/JTEkxqAJEhz3WjbRA" },
-{ name: "Shubh Vivah", day: "Monday", date: "2027-01-18", venue: "Shankar Chowk, Keshav Puram", themeColor: "#d6457a", mapsUrl: "https://maps.app.goo.gl/JTEkxqAJEhz3WjbRA" }
+{ name: "कीर्तन", day: "शनिवार", date: "2027-01-16", venue: "B-167, शकूरपुर, दिल्ली 110034", themeColor: "#e8890c", mapsUrl: "https://www.google.com/maps/search/?api=1&query=B-167,+Shakurpur,+Delhi+110034" },
+{ name: "हल्दी और मेहंदी", day: "रविवार", date: "2027-01-17", venue: "B-167, शकूरपुर, दिल्ली 110034", themeColor: "#c9a227", mapsUrl: "https://www.google.com/maps/search/?api=1&query=B-167,+Shakurpur,+Delhi+110034" },
+{ name: "शुभ विवाह", day: "सोमवार", date: "2027-01-18", venue: "परशुराम भवन, त्रि नगर, दिल्ली 110035", themeColor: "#d6457a", mapsUrl: "https://www.google.com/maps/search/?api=1&query=Parshuram+Bhavan,+Tri+Nagar,+Delhi+110035" }
 ],        // { name, day, date, time, endTime, venue, address, description, dressCode, themeColor, photo, mapsUrl }
 photos: [],        // "photo.jpg"  or  { src: "photo.jpg", caption: "Where we met" }
 openingPhoto: "bg-pink-theme.jpg",   // artwork behind the names (page 1)
@@ -51,9 +51,9 @@ card: "#fffaf3",
 ink: "#fdf2e4",
 glow: "#d6457a",
 nameFont: "\"Cormorant Garamond\", Georgia, serif",
-headingFont: "\"Cormorant Garamond\", Georgia, serif",
+headingFont: "\"Cormorant Garamond\", \"Noto Serif Devanagari\", Georgia, serif",
 bodyFont: "\"Manrope\", system-ui, sans-serif",
-scriptFont: "\"Allura\", cursive"
+scriptFont: "\"Allura\", \"Noto Serif Devanagari\", cursive"
 },
 music: {
 mp3: "",
@@ -139,12 +139,12 @@ const m = String(value || "").match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
 return m ? { y: +m[1], m: +m[2], d: +m[3] } : null;
 }
 
-function formatDate(dateString) {
+function formatDate(dateString, lang = "en-GB") {
 if (!dateString) return "";
 const p = parseYMD(dateString);
 const date = p ? new Date(p.y, p.m - 1, p.d) : new Date(dateString);   // local date: no timezone shift
 if (Number.isNaN(date.getTime())) return String(dateString);
-return date.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+return date.toLocaleDateString(lang, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
 
 function normalizeTime(time) {
@@ -434,7 +434,7 @@ dots.innerHTML = "";
 
 events.forEach((event, index) => {
 const accent = isColor(text(event.themeColor)) ? text(event.themeColor) : "";
-const meta = [formatDate(event.date) ? "" : text(event.day), formatDate(event.date), text(event.time) ? `From ${text(event.time)}${text(event.endTime) ? ` to ${text(event.endTime)}` : ""}` : "", text(event.venue)].filter(Boolean).map(esc).join("<br>");
+const meta = [formatDate(event.date) ? "" : text(event.day), formatDate(event.date, "hi-IN"), text(event.time) ? `From ${text(event.time)}${text(event.endTime) ? ` to ${text(event.endTime)}` : ""}` : "", text(event.venue)].filter(Boolean).map(esc).join("<br>");
 const mapHref = event.mapsUrl || (text(event.address) ? mapsLink(event.venue, event.address) : "");
 const card = document.createElement("article");
 card.className = "event-card";
