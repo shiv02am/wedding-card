@@ -56,7 +56,7 @@ bodyFont: "\"Manrope\", system-ui, sans-serif",
 scriptFont: "\"Allura\", \"Noto Serif Devanagari\", cursive"
 },
 music: {
-mp3: "",
+mp3: "audio.mpeg",
 youtube: "",
 volume: 0.6
 },
@@ -725,6 +725,7 @@ const audio = $("music");
 const slider = $("volume");
 if (mp3) {
 audio.src = mp3;
+audio.loop = true;
 audio.preload = "auto";
 let level = Math.max(0, Math.min(1, Number(WEDDING_CONFIG.music.volume ?? .6)));
 slider.value = String(level);
