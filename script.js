@@ -222,7 +222,7 @@ function setupNames() {
 const c = WEDDING_CONFIG.names;
 const groom = text(c.groom);
 const bride = text(c.bride);
-const couple = [groom, bride].filter(Boolean).join(" & ");
+const couple = [groom, bride].filter(Boolean).join(" Weds ");
 
 setText("groomName", groom);
 setText("brideName", bride);
@@ -241,7 +241,7 @@ if (couple) document.title = `${couple} · Wedding Invitation`;
 
 const cover = $("coverNames");
 if (groom || bride) {
-cover.innerHTML = `${groom ? `<span>${esc(groom)}</span>` : ""}${groom && bride ? `<span class="cover-amp">&amp;</span>` : ""}${bride ? `<span>${esc(bride)}</span>` : ""}`;
+cover.innerHTML = `${groom ? `<span>${esc(groom)}</span>` : ""}${groom && bride ? `<span class="cover-amp">Weds</span>` : ""}${bride ? `<span>${esc(bride)}</span>` : ""}`;
 } else {
 cover.innerHTML = `<span>Wedding<br>Invitation</span>`;
 }
@@ -265,7 +265,7 @@ function setupCouple() {
 const src = text(WEDDING_CONFIG.couplePhoto);
 if (!src) return;
 const n = WEDDING_CONFIG.names;
-const couple = [text(n.groom), text(n.bride)].filter(Boolean).join(" & ");
+const couple = [text(n.groom), text(n.bride)].filter(Boolean).join(" Weds ");
 const img = $("couplePhoto");
 img.alt = text(WEDDING_CONFIG.couplePhotoAlt) || couple || "The couple";
 img.addEventListener("error", () => $("couple").classList.add("hidden"));
@@ -401,7 +401,7 @@ buzz(12);
 function downloadMainCalendar() {
 const w = WEDDING_CONFIG.wedding;
 const n = WEDDING_CONFIG.names;
-const couple = [text(n.groom), text(n.bride)].filter(Boolean).join(" & ");
+const couple = [text(n.groom), text(n.bride)].filter(Boolean).join(" Weds ");
 saveCalendar("wedding.ics", calendarContent({
 name: couple ? `${couple} — Wedding` : "Wedding",
 date: w.date, time: w.time, venue: w.venue, address: [w.address, w.cityCountry].filter(Boolean).join(", "),
@@ -693,7 +693,7 @@ buzz(12);
 function setupShare() {
 $("shareButton").addEventListener("click", async () => {
 const n = WEDDING_CONFIG.names;
-const couple = [text(n.groom), text(n.bride)].filter(Boolean).join(" & ");
+const couple = [text(n.groom), text(n.bride)].filter(Boolean).join(" Weds ");
 const data = { title: couple ? `${couple} — Wedding Invitation` : "Wedding Invitation", text: "You're invited!", url: location.href };
 try {
 if (navigator.share) { await navigator.share(data); return; }
